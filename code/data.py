@@ -414,6 +414,12 @@ def get_all_app_info():
     return ret
 
 def collect_sponsors(applicant_mapping):
+    """
+    'applicant_mapping' must contain a 'P_personID' key..
+    Returns a mapping with followin keys:
+    S1_personID, S1_first, S1_last, S1_email,
+    S2_personID, S2_first, S2_last, S2_email,
+    """
     return sql.get_rec("Sql/sponsors_apID_f.sql",
                     applicant_mapping)
 

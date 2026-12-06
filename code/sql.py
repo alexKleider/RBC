@@ -185,9 +185,13 @@ def keys_from_query(query, replace_periods=False):
 
 
 def get_rec(query_file, mapping):
+    mapping["P_personID"] = mapping["personID"]
+#   helpers.show_mapping(mapping, "key missing! P_personID")
     with open(query_file, 'r') as stream:
-        query = stream.read().format(**mapping)
-    values = fetch(query, from_file=False)[0]
+        query = stream.read().format(**mapping)  # ERROR
+    _ = input(query)
+#   values = fetch(query, from_file=False)[0]   # ERROR
+    values = fetch(query, from_file=False)   # ERROR
     keys = query_keys(query)
     return dict(zip(keys, values))
 
@@ -683,12 +687,17 @@ Traceback (most recent call last):
   File "/home/alex/Git/RBC/./main.py", line 61, in main
     res = command()
           ^^^^^^^^^
-  File "/home/alex/Git/RBC/code/applicants.py", line 337, in update_applicant
-    data.update_applicant_status(mapping)
-  File "/home/alex/Git/RBC/code/data.py", line 79, in update_applicant_status
-    sql.fetch_d_query("Sql/asuc_f.sql",
-  File "/home/alex/Git/RBC/code/sql.py", line 110, in fetch_d_query
-    query = query.format(**data)
-            ^^^^^^^^^^^^^^^^^^^^
-KeyError: 'A_personID'
+  File "/home/alex/Git/RBC/code/applicants.py", line 224, in enter_applicant
+    mapping = add_sponsors(mapping)
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/alex/Git/RBC/code/applicants.py", line 136, in add_sponsors
+    res = data.collect_sponsors(app_mapping)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/alex/Git/RBC/code/data.py", line 423, in collect_sponsors
+    return sql.get_rec("Sql/sponsors_apID_f.sql",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/alex/Git/RBC/code/sql.py", line 192, in get_rec
+    values = fetch(query, from_file=False)[0]
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
 """

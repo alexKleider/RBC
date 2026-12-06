@@ -39,7 +39,7 @@ key_status_mapping = { # entry to update:
         "app_rcvd":     1,
 
         }
-for_reference = '''
+for_reference = ''' Stati:
 1|a-|Application received without fee
 2|a|Application complete but not yet acknowledged
 3|a0|No meetings yet
@@ -101,9 +101,12 @@ def get_sponsors():
 
 def add_sponsors(applicant):
     """
-    Adds sponsor data and first 3 date keys (/w empty
-    vals) to a new person mapping.
+    Adds sponsor data and 
+    Empty fields for first 3 date keys
+    to a new person (applicant param) mapping.
+    Returns the updated "applicant" parameter.
     Does _not_ change the data base!
+    The applicant mapping does NOT include meeting2, ....
     """
     yn = input(
         "Enter sponsor data (yY) or collect from file?: ")
@@ -119,18 +122,7 @@ def add_sponsors(applicant):
     helpers.dump2json(applicant, "B_sponsors_incl.json")
     return applicant
 
-def collect_sponsors(app_mapping):
-    """
-    Sponsor data (following keys:
-        S1_personID, S1_first, S1_last, S1_email,
-        S2_personID, S2_first, S2_last, S2_email)
-    are added to app_mapping which must contain
-    a value for "P_personID"
-    """
-    res = data.collect_sponsors(app_mapping)
-    return app_mapping | res
-
-def add_dates(applicant):
+def add_date_keys(applicant):
     """
     Updates the mapping.
     Does _not_ change the data base!
@@ -187,7 +179,7 @@ def create_applicant_mapping():
     if not mapping: return
     mapping = add_sponsors(mapping)
     if not mapping: return
-    mapping = add_dates(mapping)
+    mapping = add_date_keys(mapping)
     if not mapping: return
     return mapping
 
@@ -215,7 +207,7 @@ def enter_applicant():     # called by main.py
     """
     mapping = people.create_person()
     mapping = add_sponsors(mapping)
-    mapping = add_dates(mapping)
+    mapping = add_dates(mapping)    # ERROR
     store_applicant(mapping)
 
 def pick_applicant(id_=None):
@@ -262,14 +254,13 @@ def update_applicant():
         return
     # get that applicants data ( > mapping)
     mapping = pick_applicant(id_)
-    # following 2 lines no longer relavent...
-    # trying to switch to P_ rather than A_
-    ## keys have "A_" or "AP_" prefixed 
     # store data (just during development..
     helpers.dump2json(mapping,    # dump
             "applicant2update.json")
     # get the first vacant key ==> key2fill
     # used to specify applicants status...
+    # Problem because looking for kes that don't exist!
+    # hence need to add meeting2... keys /w blank values
     ret = {}
     keys = list(mapping.keys())
     date_keys = keys[-8:]
@@ -311,7 +302,7 @@ def update_applicant():
     data.update_applicant_status(mapping)
     # ^ updates and inserts new entry in Applicant table
     # need to add sponsor data!!
-    mapping = collect_sponsors(mapping)
+    mapping = add_sponsors(mapping)
     # pass info to letters to create emails
     # not yet implemented properly
 #   letters.generate_letter(_letter_, mapping)
@@ -340,10 +331,10 @@ def ck_new_applicant():
     else:
         print(f"new_applicant returned {mapping}")
 
-def ck_collect_sponsors():
+def ck_add_sponsors():
     app_mapping = {"P_personID": 250,
                    }
-    res = collect_sponsors(app_mapping)
+    res = add_sponsors(app_mapping)
     for key, val in res.items():
         print(f"{key}: {val}")
     pass
@@ -368,6 +359,15 @@ def main():
 if __name__ == "__main__":
     print("Running code/applicants.py")
     main()
-#   ck_collect_sponsors()
+#   ck_add_sponsors()
 error = """
+  File "/home/alex/Git/RBC/./main.py", line 73, in <module>
+    main()
+  File "/home/alex/Git/RBC/./main.py", line 61, in main
+    res = command()
+          ^^^^^^^^^
+  File "/home/alex/Git/RBC/code/applicants.py", line 210, in enter_applicant
+    mapping = add_dates(mapping)
+              ^^^^^^^^^
+NameError: name 'add_dates' is not defined. Did you mean: 'add_date_keys'?
 """

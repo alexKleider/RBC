@@ -152,6 +152,15 @@ def is_iterable(obj):
     except TypeError:
         return False
 
+def show_mapping(mapping, text=""):
+    """
+    for debugging purposes
+    """
+    if text:
+        print("**" + text + "**")
+    for k, v in mapping.items():
+        print(f"{k}: {v}")
+    print("**END**")
 
 
 def verify(notice, report=None):

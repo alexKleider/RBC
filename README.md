@@ -3,6 +3,8 @@
 
 # RBC
 
+# TODO: dead code finder  ?vulture?
+
 Code (rewrite of Git/Sql) to support data management
 by the Membership Chair of the Bolinas Rod & Boat Club
 
